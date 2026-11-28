@@ -1,6 +1,7 @@
 #include "game.h"
 #include "world.h"
 #include "shop.h"
+#include "save.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -107,7 +108,7 @@ void game_render(Game* game) {
     printf("E - Exit\n");
     printf("s/w/k/g/D - Enemies\n");
 
-    printf("\nWASD - Move | I - Inventory | T - Shop | Q - Quit\n");
+    printf("\nWASD - Move | I - Inventory | T - Shop | V/F5 - Save | L/F9 - Load | Q - Quit\n");
 }
 
 void game_run(Game* game) {
@@ -149,10 +150,53 @@ void game_run(Game* game) {
             case 'Q':
                 game->running = false;
                 break;
+
             case 't':
             case 'T':
                 shop_start(game);
                 break;
+
+            case 'v':
+            case 'V':
+                if (save_game(game, GAME_SAVE_FILE)) {
+                    printf("\nGame saved to %s.", GAME_SAVE_FILE);
+                } else {
+                    printf("\nCould not save the game to %s.", GAME_SAVE_FILE);
+                }
+                _getch();
+                break;
+
+            case 'l':
+            case 'L':
+                if (load_game(game, GAME_SAVE_FILE)) {
+                    printf("\nGame loaded from %s.", GAME_SAVE_FILE);
+                } else {
+                    printf("\nCould not load the save file: %s.", GAME_SAVE_FILE);
+                }
+                _getch();
+                break;
+
+            case 0:
+            case 224: {
+                int function_key = _getch();
+
+                if (function_key == 63) {
+                    if (save_game(game, GAME_SAVE_FILE)) {
+                        printf("\nGame saved.");
+                    } else {
+                        printf("\nCould not save the game.");
+                    }
+                    _getch();
+                } else if (function_key == 67) {
+                    if (load_game(game, GAME_SAVE_FILE)) {
+                        printf("\nGame loaded.");
+                    } else {
+                        printf("\nCould not load the save file.");
+                    }
+                    _getch();
+                }
+                break;
+            }
         }
     }
 
@@ -166,3 +210,4 @@ void game_run(Game* game) {
         printf("Game over. See you next time!\n");
     }
 }
+

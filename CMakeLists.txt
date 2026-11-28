@@ -14,3 +14,7 @@ add_executable(Game src/main.c
         src/save.c
         src/shop.c
 )
+
+target_compile_definitions(Game PRIVATE
+        "GAME_SAVE_FILE=\"${CMAKE_CURRENT_SOURCE_DIR}/src/savegamefiles.txt\""
+)
