@@ -7,14 +7,25 @@
 
 void game_init(Game* game) {
 
+    player_init(&game->player);
     world_init(game);
+    inventory_init(&game->inventory);
 
-    game->player.hp = 100;
-    game->player.max_hp = 100;
-    game->player.gold = 0;
+    inventory_add(&game->inventory, SMALL_POTION, 2);
+    inventory_add(&game->inventory, BIG_POTION, 1);
+    inventory_add(&game->inventory, MANA_POTION, 1);
+    inventory_add(&game->inventory, WOODEN_SWORD, 1);
+    inventory_add(&game->inventory, LEATHER_ARMOR, 1);
 
     game->running = true;
     game->won = false;
+}
+
+void game_show_inventory(Game* game) {
+    system("cls");
+    inventory_show(&game->inventory);
+    printf("\nPress any key to return...");
+    _getch();
 }
 
 void game_render(Game* game) {
@@ -25,9 +36,12 @@ void game_render(Game* game) {
     printf("          MAZE QUEST\n");
     printf("================================\n\n");
 
-    printf("HP: %d/%d\n", game->player.hp,
-        game->player.max_hp);
+    printf("HP: %d/%d | Mana: %d/%d\n", game->player.hp,
+        game->player.max_hp, game->player.mana, game->player.max_mana);
 
+    printf("Level: %d | EXP: %d/%d | Attack: %d | Defense: %d\n",
+           game->player.level, game->player.exp, game->player.xp_for_next_lvl,
+           game->player.attack, game->player.defense);
     printf("GOLD: %d\n\n", game->player.gold);
 
     for (int y = 0; y < MAP_HEIGHT; y++) {
@@ -53,8 +67,9 @@ void game_render(Game* game) {
     printf("# - Wall\n");
     printf("$ - Gold\n");
     printf("E - Exit\n");
+    printf("s/w/k/g/D - Enemies\n");
 
-    printf("\nWASD - Move | Q - Quit\n");
+    printf("\nWASD - Move | I - Inventory | Q - Quit\n");
 }
 
 void game_run(Game* game) {
@@ -85,6 +100,11 @@ void game_run(Game* game) {
             case 'd':
             case 'D':
                 world_move(game, 1, 0);
+                break;
+
+            case 'i':
+            case 'I':
+                game_show_inventory(game);
                 break;
 
             case 'q':

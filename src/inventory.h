@@ -3,7 +3,7 @@
 
 #include "items.h"
 
-#define INVENTORY_CAPACITY 20
+#define INVENTORY_CAPACITY 10
 
 // Один слот інвентаря
 typedef struct {

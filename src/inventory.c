@@ -5,21 +5,18 @@
 #include "inventory.h"
 #include <stdio.h>
 
-// Ініціалізація інвентаря
 void inventory_init(Inventory* inventory) {
 
     inventory->count = 0;
 }
 
 
-// Додавання предмета
 int inventory_add(Inventory* inventory, Items id, int quantity) {
 
     if (quantity <= 0 || id < 0 || id >= ITEM_COUNT) {
         return 0;
     }
 
-    // Перевіряємо, чи предмет вже є в інвентарі
     for (int i = 0; i < inventory->count; i++) {
 
         if (inventory->slots[i].id == id) {
@@ -30,24 +27,19 @@ int inventory_add(Inventory* inventory, Items id, int quantity) {
         }
     }
 
-    // Перевіряємо, чи є вільне місце
     if (inventory->count >= INVENTORY_CAPACITY) {
         printf("Inventory is full!\n");
         return 0;
     }
 
-    // Додаємо новий предмет
     inventory->slots[inventory->count].id = id;
-
     inventory->slots[inventory->count].quantity = quantity;
-
     inventory->count++;
 
     return 1;
 }
 
 
-// Видалення предмета
 int inventory_remove(Inventory* inventory, Items id, int quantity) {
 
     if (quantity <= 0) {
@@ -64,7 +56,6 @@ int inventory_remove(Inventory* inventory, Items id, int quantity) {
 
             inventory->slots[i].quantity -= quantity;
 
-            // Якщо предметів більше немає
             if (inventory->slots[i].quantity == 0) {
 
                 for (int j = i; j < inventory->count - 1; j++) {

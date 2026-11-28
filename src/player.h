@@ -24,6 +24,8 @@ typedef struct {
     int exp;
     int gold;
 
+    int xp_for_next_lvl;
+
     Characters character_class;
 
 } Player;
@@ -31,6 +33,6 @@ typedef struct {
 
 void player_init(Player* player);
 void player_add_exp(Player* player, int amount);
-void player_show_status(Player* player);
+void player_show_status(const Player* player);
 
 #endif

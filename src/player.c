@@ -1,1 +1,57 @@
 #include "player.h"
+
+#include <stdio.h>
+
+void player_init(Player* player) {
+    if (player == 0) {
+        return;
+    }
+
+    *player = (Player) {
+        .x = 0,
+        .y = 0,
+        .hp = 100,
+        .max_hp = 100,
+        .mana = 30,
+        .max_mana = 30,
+        .attack = 10,
+        .defense = 5,
+        .level = 1,
+        .exp = 0,
+        .gold = 0,
+        .xp_for_next_lvl = 100,
+        .character_class = WARRIOR
+    };
+}
+
+void player_add_exp(Player* player, int amount) {
+    if (player == 0 || amount <= 0) {
+        return;
+    }
+
+    player->exp += amount;
+
+    while (player->exp >= player->xp_for_next_lvl) {
+        player->exp -= player->xp_for_next_lvl;
+        player->level++;
+        player->xp_for_next_lvl = 100 + (player->level - 1) * 50;
+        player->max_hp += 10;
+        player->max_mana += 5;
+        player->attack += 2;
+        player->defense += 1;
+        player->hp = player->max_hp;
+        player->mana = player->max_mana;
+    }
+}
+
+void player_show_status(const Player* player) {
+    if (player == 0) {
+        return;
+    }
+
+    printf("Level: %d | EXP: %d/%d\n",
+           player->level, player->exp, player->xp_for_next_lvl);
+    printf("HP: %d/%d | Mana: %d/%d\n",
+           player->hp, player->max_hp, player->mana, player->max_mana);
+    printf("Attack: %d | Defense: %d\n", player->attack, player->defense);
+}
