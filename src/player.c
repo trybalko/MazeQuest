@@ -19,8 +19,7 @@ void player_init(Player* player) {
         .level = 1,
         .exp = 0,
         .gold = 0,
-        .xp_for_next_lvl = 100,
-        .character_class = WARRIOR
+        .xp_for_next_lvl = 100
     };
 }
 
@@ -31,7 +30,8 @@ void player_add_exp(Player* player, int amount) {
 
     player->exp += amount;
 
-    while (player->exp >= player->xp_for_next_lvl) {
+    while (player->level < PLAYER_MAX_LEVEL &&
+        player->exp >= player->xp_for_next_lvl) {
         player->exp -= player->xp_for_next_lvl;
         player->level++;
         player->xp_for_next_lvl = 100 + (player->level - 1) * 50;
@@ -41,6 +41,11 @@ void player_add_exp(Player* player, int amount) {
         player->defense += 1;
         player->hp = player->max_hp;
         player->mana = player->max_mana;
+        }
+
+    if (player->level == PLAYER_MAX_LEVEL) {
+        player->exp = 0;
+        player->xp_for_next_lvl = 0;
     }
 }
 

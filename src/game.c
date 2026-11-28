@@ -1,5 +1,6 @@
 #include "game.h"
 #include "world.h"
+#include "shop.h1"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -69,7 +70,7 @@ void game_render(Game* game) {
     printf("E - Exit\n");
     printf("s/w/k/g/D - Enemies\n");
 
-    printf("\nWASD - Move | I - Inventory | Q - Quit\n");
+    printf("\nWASD - Move | I - Inventory | T - Shop | Q - Quit\n");
 }
 
 void game_run(Game* game) {
@@ -110,6 +111,10 @@ void game_run(Game* game) {
             case 'q':
             case 'Q':
                 game->running = false;
+                break;
+            case 't':
+            case 'T':
+                shop_start(game);
                 break;
         }
     }

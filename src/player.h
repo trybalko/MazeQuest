@@ -1,11 +1,6 @@
 #ifndef PLAYER_H
 #define PLAYER_H
-
-typedef enum {
-    WARRIOR,
-    MAGE,
-    ARCHER
-} Characters;
+#define PLAYER_MAX_LEVEL 5
 
 typedef struct {
     int x;
@@ -25,8 +20,6 @@ typedef struct {
     int gold;
 
     int xp_for_next_lvl;
-
-    Characters character_class;
 
 } Player;
 

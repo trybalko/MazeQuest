@@ -1,5 +1,6 @@
 #include "world.h"
 #include "mechanics.h"
+#include "shop.h"
 #include <string.h>
 
 void world_init(Game* game) {

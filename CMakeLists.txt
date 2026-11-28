@@ -12,4 +12,5 @@ add_executable(Game src/main.c
         src/inventory.c
         src/mechanics.c
         src/save.c
+        src/shop.c
 )
