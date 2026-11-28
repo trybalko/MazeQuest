@@ -16,6 +16,12 @@ void player_init(Player* player) {
         .max_mana = 30,
         .attack = 10,
         .defense = 5,
+        .base_attack = 10,
+        .base_defense = 5,
+        .strength_bonus = 0,
+        .defense_bonus = 0,
+        .equipped_weapon = -1,
+        .equipped_armor = -1,
         .level = 1,
         .exp = 0,
         .gold = 0,
@@ -39,6 +45,8 @@ void player_add_exp(Player* player, int amount) {
         player->max_mana += 5;
         player->attack += 2;
         player->defense += 1;
+        player->base_attack += 2;
+        player->base_defense += 1;
         player->hp = player->max_hp;
         player->mana = player->max_mana;
         }

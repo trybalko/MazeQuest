@@ -2,6 +2,7 @@
 #define INVENTORY_H
 
 #include "items.h"
+#include "player.h"
 
 #define INVENTORY_CAPACITY 10
 
@@ -26,5 +27,7 @@ int inventory_add(Inventory* inventory, Items id, int quantity);
 int inventory_remove(Inventory* inventory, Items id, int quantity);
 
 void inventory_show(Inventory* inventory);
+
+int inventory_use(Inventory* inventory, Player* player, Items id);
 
 #endif

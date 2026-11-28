@@ -2,6 +2,8 @@
 #define PLAYER_H
 #define PLAYER_MAX_LEVEL 5
 
+#include "items.h"
+
 typedef struct {
     int x;
     int y;
@@ -14,6 +16,13 @@ typedef struct {
 
     int attack;
     int defense;
+    int base_attack;
+    int base_defense;
+    int strength_bonus;
+    int defense_bonus;
+
+    Items equipped_weapon;
+    Items equipped_armor;
 
     int level;
     int exp;

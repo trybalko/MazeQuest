@@ -1,6 +1,6 @@
 #include "game.h"
 #include "world.h"
-#include "shop.h1"
+#include "shop.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -23,10 +23,47 @@ void game_init(Game* game) {
 }
 
 void game_show_inventory(Game* game) {
-    system("cls");
-    inventory_show(&game->inventory);
-    printf("\nPress any key to return...");
-    _getch();
+    while (1) {
+        system("cls");
+        inventory_show(&game->inventory);
+
+        if (game->player.equipped_weapon >= 0) {
+            const Item* weapon = item_get(game->player.equipped_weapon);
+            if (weapon != NULL) {
+                printf("Equipped weapon: %s\n", weapon->name);
+            }
+        }
+        if (game->player.equipped_armor >= 0) {
+            const Item* armor = item_get(game->player.equipped_armor);
+            if (armor != NULL) {
+                printf("Equipped armor: %s\n", armor->name);
+            }
+        }
+
+        printf("\nChoose item number 1-9, A for slot 10, or 0 to close.\n");
+        int key = _getch();
+        if (key == '0') {
+            return;
+        }
+
+        int index;
+        if (key >= '1' && key <= '9') {
+            index = key - '1';
+        } else if (key == 'a' || key == 'A') {
+            index = 9;
+        } else {
+            continue;
+        }
+
+        if (index < 0 || index >= game->inventory.count) {
+            continue;
+        }
+
+        Items id = game->inventory.slots[index].id;
+        inventory_use(&game->inventory, &game->player, id);
+        printf("\nPress any key to continue...");
+        _getch();
+    }
 }
 
 void game_render(Game* game) {
