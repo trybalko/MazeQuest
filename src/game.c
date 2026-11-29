@@ -2,29 +2,33 @@
 #include "world.h"
 #include "shop.h"
 #include "save.h"
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <conio.h>
 
+//initialization of the game
 void game_init(Game* game) {
 
+    //main hero (player), world and inventory
     player_init(&game->player);
     world_init(game);
     inventory_init(&game->inventory);
 
-    inventory_add(&game->inventory, SMALL_POTION, 2);
-    inventory_add(&game->inventory, BIG_POTION, 1);
+    inventory_add(&game->inventory, SMALL_HEAL_POTION, 2);
+    inventory_add(&game->inventory, BIG_HEAL_POTION, 1);
     inventory_add(&game->inventory, MANA_POTION, 1);
     inventory_add(&game->inventory, WOODEN_SWORD, 1);
     inventory_add(&game->inventory, LEATHER_ARMOR, 1);
 
+    //using booleans to check if the game is running to know if we should show map or not etc
     game->running = true;
     game->won = false;
 }
 
 void game_show_inventory(Game* game) {
+
     while (1) {
+        //updating what is shown on the console
         system("cls");
         inventory_show(&game->inventory);
 
@@ -78,9 +82,14 @@ void game_render(Game* game) {
     printf("HP: %d/%d | Mana: %d/%d\n", game->player.hp,
         game->player.max_hp, game->player.mana, game->player.max_mana);
 
-    printf("Level: %d | EXP: %d/%d | Attack: %d | Defense: %d\n",
-           game->player.level, game->player.exp, game->player.xp_for_next_lvl,
-           game->player.attack, game->player.defense);
+    if (game->player.level >= PLAYER_MAX_LEVEL) {
+        printf("Level: %d | EXP: MAX LEVEL | Attack: %d | Defense: %d\n",
+               game->player.level, game->player.attack, game->player.defense);
+    } else {
+        printf("Level: %d | EXP: %d/%d | Attack: %d | Defense: %d\n",
+               game->player.level, game->player.exp, game->player.xp_for_next_lvl,
+               game->player.attack, game->player.defense);
+    }
     printf("GOLD: %d\n\n", game->player.gold);
 
     for (int y = 0; y < MAP_HEIGHT; y++) {
@@ -106,9 +115,9 @@ void game_render(Game* game) {
     printf("# - Wall\n");
     printf("$ - Gold\n");
     printf("E - Exit\n");
-    printf("s/w/k/g/D - Enemies\n");
+    printf("& - Enemy\n");
 
-    printf("\nWASD - Move | I - Inventory | T - Shop | V/F5 - Save | L/F9 - Load | Q - Quit\n");
+    printf("\nWASD - Move | I - Inventory | T - Shop | V - Save | L - Load | Q - Quit\n");
 }
 
 void game_run(Game* game) {
@@ -176,27 +185,6 @@ void game_run(Game* game) {
                 _getch();
                 break;
 
-            case 0:
-            case 224: {
-                int function_key = _getch();
-
-                if (function_key == 63) {
-                    if (save_game(game, GAME_SAVE_FILE)) {
-                        printf("\nGame saved.");
-                    } else {
-                        printf("\nCould not save the game.");
-                    }
-                    _getch();
-                } else if (function_key == 67) {
-                    if (load_game(game, GAME_SAVE_FILE)) {
-                        printf("\nGame loaded.");
-                    } else {
-                        printf("\nCould not load the save file.");
-                    }
-                    _getch();
-                }
-                break;
-            }
         }
     }
 

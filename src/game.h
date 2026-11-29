@@ -1,6 +1,5 @@
 #ifndef GAME_H
 #define GAME_H
-
 #include <stdbool.h>
 #include "inventory.h"
 #include "player.h"

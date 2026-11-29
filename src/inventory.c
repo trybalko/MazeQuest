@@ -1,15 +1,13 @@
-//
-// Created by Tetiana on 25.11.2026.
-//
-
 #include "inventory.h"
 #include "player.h"
 #include <stdio.h>
 
+//initialization of inventory
 void inventory_init(Inventory* inventory) {
     if (inventory == 0) {
         return;
     }
+    //initial taken inventory slots is 0
     inventory->count = 0;
     for (int i = 0; i < INVENTORY_CAPACITY; i++) {
         inventory->slots[i].id = (Items)0;
@@ -17,19 +15,16 @@ void inventory_init(Inventory* inventory) {
     }
 }
 
-
+//method to add item to inventory (example: from Shop)
 int inventory_add(Inventory* inventory, Items id, int quantity) {
 
     if (quantity <= 0 || id < 0 || id >= ITEM_COUNT) {
         return 0;
     }
-
+    //iterating through inventory
     for (int i = 0; i < inventory->count; i++) {
-
         if (inventory->slots[i].id == id) {
-
             inventory->slots[i].quantity += quantity;
-
             return 1;
         }
     }
@@ -46,13 +41,12 @@ int inventory_add(Inventory* inventory, Items id, int quantity) {
     return 1;
 }
 
-
 int inventory_remove(Inventory* inventory, Items id, int quantity) {
 
     if (quantity <= 0) {
         return 0;
     }
-
+    //iterating through inventory
     for (int i = 0; i < inventory->count; i++) {
 
         if (inventory->slots[i].id == id) {
@@ -60,7 +54,6 @@ int inventory_remove(Inventory* inventory, Items id, int quantity) {
             if (inventory->slots[i].quantity < quantity) {
                 return 0;
             }
-
             inventory->slots[i].quantity -= quantity;
 
             if (inventory->slots[i].quantity == 0) {
@@ -71,16 +64,12 @@ int inventory_remove(Inventory* inventory, Items id, int quantity) {
 
                 inventory->count--;
             }
-
             return 1;
         }
     }
-
     return 0;
 }
 
-
-// Відображення інвентаря
 void inventory_show(Inventory* inventory) {
 
     printf("\n========== INVENTORY ==========\n");
@@ -88,13 +77,11 @@ void inventory_show(Inventory* inventory) {
     if (inventory->count == 0) {
         printf("Inventory is empty!\n");
     }
-
+    //iterating through inventory
     for (int i = 0; i < inventory->count; i++) {
 
         const Item* item = item_get(inventory->slots[i].id);
-
         if (item != NULL) {
-
             printf("%d. %-20s x%d\n",
                    i + 1,
                    item->name,
@@ -108,7 +95,7 @@ void inventory_show(Inventory* inventory) {
 
     printf("===============================\n");
 }
-
+//using of the inventory items
 int inventory_use(Inventory* inventory, Player* player, Items id) {
     const Item* item = item_get(id);
     if (inventory == 0 || player == 0 || item == 0) {
@@ -116,8 +103,8 @@ int inventory_use(Inventory* inventory, Player* player, Items id) {
     }
 
     switch (id) {
-        case SMALL_POTION:
-        case BIG_POTION:
+        case SMALL_HEAL_POTION:
+        case BIG_HEAL_POTION:
             if (player->hp >= player->max_hp) {
                 printf("HP is already full.\n");
                 return 0;

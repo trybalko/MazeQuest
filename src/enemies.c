@@ -8,14 +8,14 @@ void enemy_init(Enemy* enemy, Enemies type) {
     enemy->type = type;
 
     switch (type) {
-        case SLIME:
+        case GIANT_SPIDER:
             enemy->hp = 24;
             enemy->attack = 6;
             enemy->defense = 1;
             enemy->exp_reward = 80;
             enemy->gold_reward = 8;
             break;
-        case WOLF:
+        case BANDIT:
             enemy->hp = 32;
             enemy->attack = 8;
             enemy->defense = 2;
@@ -29,7 +29,7 @@ void enemy_init(Enemy* enemy, Enemies type) {
             enemy->exp_reward = 120;
             enemy->gold_reward = 16;
             break;
-        case GOBLIN:
+        case GHOST:
             enemy->hp = 38;
             enemy->attack = 8;
             enemy->defense = 2;
@@ -44,7 +44,7 @@ void enemy_init(Enemy* enemy, Enemies type) {
             enemy->gold_reward = 50;
             break;
         default:
-            enemy->type = SLIME;
+            enemy->type = GIANT_SPIDER;
             enemy->hp = 24;
             enemy->attack = 6;
             enemy->defense = 1;

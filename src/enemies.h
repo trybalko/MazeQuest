@@ -1,11 +1,12 @@
 #ifndef ENEMIES_H
 #define ENEMIES_H
 
+
 typedef enum {
-    SLIME,
-    WOLF,
+    GIANT_SPIDER,
+    BANDIT,
     SKELETON,
-    GOBLIN,
+    GHOST,
     DARK_KNIGHT
 } Enemies;
 

@@ -1,4 +1,3 @@
-
 #ifndef ITEMS_H
 #define ITEMS_H
 
@@ -9,21 +8,18 @@ typedef enum {
 } ItemType;
 
 typedef enum {
-    // Potions
-    SMALL_POTION,
-    BIG_POTION,
+    SMALL_HEAL_POTION,
+    BIG_HEAL_POTION,
     MANA_POTION,
     STRENGTH_POTION,
     DEFENSE_POTION,
 
-    // Weapons
     WOODEN_SWORD,
     IRON_SWORD,
     STEEL_SWORD,
     FIRE_SWORD,
     CRYSTAL_SWORD,
 
-    // Armor
     LEATHER_ARMOR,
     IRON_ARMOR,
     STEEL_ARMOR,
@@ -41,7 +37,6 @@ typedef struct {
     int effect;
 } Item;
 
-// Повертає інформацію про предмет
 const Item* item_get(Items id);
 
 #endif

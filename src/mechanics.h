@@ -10,11 +10,11 @@ typedef enum {
     ABILITY_POWER_STRIKE,
     ABILITY_FIREBALL,
     ABILITY_HEAL,
-    ABILITY_GUARD,
+    ABILITY_DEFENCE,
     ABILITY_FOCUS,
     ABILITY_COUNT
 } Ability;
 
-bool combat_start(struct Game* game, Enemies type);
+bool battle_start(struct Game* game, Enemies type);
 
 #endif

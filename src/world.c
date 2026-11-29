@@ -1,20 +1,19 @@
 #include "world.h"
 #include "mechanics.h"
-#include "shop.h"
 #include <string.h>
 
 void world_init(Game* game) {
-
+//main map
     const char* initial_map[MAP_HEIGHT] = {
         "##########",
         "#P.$#...E#",
-        "#s#.#.#..#",
-        "#.#w..#..#",
-        "#.g.#....#",
+        "#&#.#.#..#",
+        "#.#&..#..#",
+        "#.&.#....#",
         "###.#.##.#",
-        "#..k#....#",
+        "#..&#....#",
         "#.###.##.#",
-        "#.....D..#",
+        "#.....&..#",
         "##########"
     };
 
@@ -30,6 +29,7 @@ void world_init(Game* game) {
 
 void world_move(Game* game, int dx, int dy) {
 
+    //player movements (updating x,y)
     int new_x = game->player.x + dx;
     int new_y = game->player.y + dy;
     
@@ -54,19 +54,21 @@ void world_move(Game* game, int dx, int dy) {
         return;
     }
 
-    Enemies enemy_type;
-    bool is_enemy = true;
-    switch (destination) {
-        case 's': enemy_type = SLIME; break;
-        case 'w': enemy_type = WOLF; break;
-        case 'k': enemy_type = SKELETON; break;
-        case 'g': enemy_type = GOBLIN; break;
-        case 'D': enemy_type = DARK_KNIGHT; break;
-        default: is_enemy = false; break;
-    }
+    if (destination == '&') {
+        Enemies enemy_type;
+        if (new_x == 1 && new_y == 2) {
+            enemy_type = GIANT_SPIDER;
+        } else if (new_x == 3 && new_y == 3) {
+            enemy_type = BANDIT;
+        } else if (new_x == 2 && new_y == 4) {
+            enemy_type = GHOST;
+        } else if (new_x == 3 && new_y == 6) {
+            enemy_type = SKELETON;
+        } else {
+            enemy_type = DARK_KNIGHT;
+        }
 
-    if (is_enemy) {
-        if (!combat_start(game, enemy_type)) {
+        if (!battle_start(game, enemy_type)) {
             if (game->player.hp <= 0) {
                 game->running = false;
             }

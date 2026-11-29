@@ -1,7 +1,6 @@
 #ifndef PLAYER_H
 #define PLAYER_H
 #define PLAYER_MAX_LEVEL 5
-
 #include "items.h"
 
 typedef struct {
@@ -31,7 +30,6 @@ typedef struct {
     int xp_for_next_lvl;
 
 } Player;
-
 
 void player_init(Player* player);
 void player_add_exp(Player* player, int amount);

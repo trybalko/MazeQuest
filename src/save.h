@@ -1,8 +1,6 @@
 #ifndef GAME_SAVE_H
 #define GAME_SAVE_H
-
 #include "game.h"
-
 #ifndef GAME_SAVE_FILE
 #define GAME_SAVE_FILE "src/savegamefiles.txt"
 #endif

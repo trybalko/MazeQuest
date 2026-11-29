@@ -1,10 +1,7 @@
 #include "save.h"
-
 #include <stdio.h>
 #include <string.h>
-
-#define SAVE_VERSION 1
-
+//clearing target file
 int clear_save_file(const char* path) {
     if (path == NULL) {
         return 0;
@@ -20,8 +17,7 @@ int clear_save_file(const char* path) {
 
 static int valid_map_tile(char tile) {
     return tile == '#' || tile == '.' || tile == '$' || tile == 'E' ||
-           tile == 's' || tile == 'w' || tile == 'k' || tile == 'g' ||
-           tile == 'D' || tile == 'T';
+           tile == '&';
 }
 
 static int valid_game(const Game* game) {
@@ -101,8 +97,7 @@ int save_game(const Game* game, const char* path) {
     }
 
     const Player* p = &game->player;
-    int ok = fprintf(file, "MAZE_QUEST_SAVE %d\n", SAVE_VERSION) >= 0 &&
-        fprintf(file,
+    int ok = fprintf(file,
                 "%d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d\n",
                 p->x, p->y, p->hp, p->max_hp, p->mana, p->max_mana,
                 p->attack, p->defense, p->base_attack, p->base_defense,
@@ -137,11 +132,13 @@ int load_game(Game* game, const char* path) {
     }
 
     Game loaded = {0};
-    int version;
     int inventory_count;
     int won;
-    int ok = fscanf(file, "MAZE_QUEST_SAVE %d", &version) == 1 &&
-             version == SAVE_VERSION;
+    char first_line[64];
+    int ok = fgets(first_line, sizeof(first_line), file) != NULL;
+    if (ok && strncmp(first_line, "MAZE_QUEST_SAVE ", 16) != 0) {
+        rewind(file);
+    }
 
     Player* p = &loaded.player;
     if (ok) {

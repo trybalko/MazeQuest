@@ -1,37 +1,56 @@
 #include "mechanics.h"
-
 #include "game.h"
-
 #include <conio.h>
 #include <stdio.h>
 #include <stdlib.h>
-
+//constants of enemies names to simplify the code
 static const char* enemy_name(Enemies type) {
     switch (type) {
-        case SLIME: return "Slime";
-        case WOLF: return "Wolf";
+        case GIANT_SPIDER: return "Giant Spider";
+        case BANDIT: return "Bandit";
         case SKELETON: return "Skeleton";
-        case GOBLIN: return "Goblin";
+        case GHOST: return "Ghost";
         case DARK_KNIGHT: return "Dark Knight";
         default: return "Unknown enemy";
     }
 }
-
+//constants of abilities names to simplify the code
 static int ability_cost(Ability ability) {
     switch (ability) {
         case ABILITY_POWER_STRIKE: return 0;
         case ABILITY_FIREBALL: return 8;
         case ABILITY_HEAL: return 10;
-        case ABILITY_GUARD: return 5;
+        case ABILITY_DEFENCE: return 5;
         case ABILITY_FOCUS: return 0;
         default: return -1;
     }
 }
+//level to unlock ability
+static int ability_required_level(Ability ability) {
+    switch (ability) {
+        case ABILITY_POWER_STRIKE: return 1;
+        case ABILITY_FIREBALL: return 2;
+        case ABILITY_HEAL: return 3;
+        case ABILITY_DEFENCE: return 4;
+        case ABILITY_FOCUS: return 5;
+        default: return PLAYER_MAX_LEVEL + 1;
+    }
+}
 
-static bool use_ability(Player* player, Enemy* enemy, Ability ability,
-                        bool* guarding) {
+static bool ability_is_unlocked(const Player* player, Ability ability) {
+    return player != NULL &&
+           player->level >= ability_required_level(ability);
+}
+
+static bool use_ability(Player* player, Enemy* enemy, Ability ability,bool* guarding) {
+    if (!ability_is_unlocked(player, ability)) {
+        printf("Ability locked. Required level: %d.\n",
+               ability_required_level(ability));
+        return false;
+    }
+
     int cost = ability_cost(ability);
-    if (cost < 0 || player->mana < cost) {
+    if (cost < 0 || player-> mana < cost) {
         printf("Not enough mana or invalid ability.\n");
         return false;
     }
@@ -65,10 +84,10 @@ static bool use_ability(Player* player, Enemy* enemy, Ability ability,
             printf("Heal restores %d HP.\n", restored);
             break;
         }
-        case ABILITY_GUARD:
+        case ABILITY_DEFENCE:
             player->mana -= cost;
             *guarding = true;
-            printf("Guard will reduce the next hit.\n");
+            printf("Defence will reduce the next hit.\n");
             break;
         case ABILITY_FOCUS: {
             int restored = 12;
@@ -86,29 +105,90 @@ static bool use_ability(Player* player, Enemy* enemy, Ability ability,
         default:
             return false;
     }
-
     return true;
 }
 
-static void render_battle(const Game* game, const Enemy* enemy) {
+static void battle(const Game* game, const Enemy* enemy) {
     system("cls");
     printf("========== BATTLE ==========\n");
     printf("%s HP: %d\n\n", enemy_name(enemy->type),
            enemy->hp > 0 ? enemy->hp : 0);
     player_show_status(&game->player);
-    printf("\nA - Attack | 1 - Power Strike (free)\n");
-    printf("2 - Fireball (8 mana) | 3 - Heal (10 mana)\n");
-    printf("4 - Guard (5 mana) | 5 - Focus (restore mana)\n");
-    printf("F - Flee\n");
+    printf("\nA - Attack\n");
+
+    if (ability_is_unlocked(&game->player, ABILITY_POWER_STRIKE)) {
+        printf("1 - Power Strike (free)\n");
+    } else {
+        printf("1 - Power Strike [level %d]\n",
+               ability_required_level(ABILITY_POWER_STRIKE));
+    }
+    if (ability_is_unlocked(&game->player, ABILITY_FIREBALL)) {
+        printf("2 - Fireball (8 mana)\n");
+    } else {
+        printf("2 - Fireball [level %d]\n",
+               ability_required_level(ABILITY_FIREBALL));
+    }
+    if (ability_is_unlocked(&game->player, ABILITY_HEAL)) {
+        printf("3 - Heal (10 mana)\n");
+    } else {
+        printf("3 - Heal [level %d]\n",
+               ability_required_level(ABILITY_HEAL));
+    }
+    if (ability_is_unlocked(&game->player, ABILITY_DEFENCE)) {
+        printf("4 - Defence (5 mana)\n");
+    } else {
+        printf("4 - Defence [level %d]\n",
+               ability_required_level(ABILITY_DEFENCE));
+    }
+    if (ability_is_unlocked(&game->player, ABILITY_FOCUS)) {
+        printf("5 - Focus (restore mana)\n");
+    } else {
+        printf("5 - Focus [level %d]\n",
+               ability_required_level(ABILITY_FOCUS));
+    }
+    printf("I - Inventory | F - Escape\n");
 }
 
-bool combat_start(struct Game* game, Enemies type) {
+static bool use_battle_inventory(Game* game) {
+    while (1) {
+        system("cls");
+        printf("========== BATTLE INVENTORY ==========\n");
+        inventory_show(&game->inventory);
+        printf("\nChoose item number 1-9, A for slot 10, or 0 to return.\n");
+        int key = _getch();
+
+        if (key == '0') {
+            return false;
+        }
+
+        int index;
+        if (key >= '1' && key <= '9') {
+            index = key - '1';
+        } else if (key == 'a' || key == 'A') {
+            index = 9;
+        } else {
+            continue;
+        }
+
+        if (index < 0 || index >= game->inventory.count) {
+            continue;
+        }
+
+        Items id = game->inventory.slots[index].id;
+        bool used = inventory_use(&game->inventory, &game->player, id) != 0;
+        printf("\nPress any key to continue...");
+        _getch();
+        return used;
+    }
+}
+
+bool battle_start(struct Game* game, Enemies type) {
     Enemy enemy;
     enemy_init(&enemy, type);
-    bool guarding = false;
+    bool is_defending = false;
 
     while (game->player.hp > 0 && enemy.hp > 0) {
-        render_battle(game, &enemy);
+        battle(game, &enemy);
         int key = _getch();
         bool action_used = false;
 
@@ -118,15 +198,17 @@ bool combat_start(struct Game* game, Enemies type) {
             return false;
         }
 
-        if (key == 'a' || key == 'A') {
-            int damage = game->player.attack - enemy.defense;
+        if (key == 'i' || key == 'I') {
+            action_used = use_battle_inventory(game);
+        } else if (key == 'a' || key == 'A') {
+            int damage = (game->player.attack - enemy.defense) / 2;
             if (damage < 1) damage = 1;
             enemy.hp -= damage;
             printf("\nYou attack for %d damage.\n", damage);
             action_used = true;
         } else if (key >= '1' && key <= '5') {
             action_used = use_ability(
-                &game->player, &enemy, (Ability)(key - '1'), &guarding);
+                &game->player, &enemy, (Ability)(key - '1'), &is_defending);
         } else {
             continue;
         }
@@ -136,10 +218,10 @@ bool combat_start(struct Game* game, Enemies type) {
         }
 
         if (action_used) {
-            int damage = enemy.attack - game->player.defense;
-            if (guarding) {
+            int damage = enemy.attack - game->player.defense + 3;
+            if (is_defending) {
                 damage -= 10;
-                guarding = false;
+                is_defending = false;
             }
             if (damage < 1) damage = 1;
             game->player.hp -= damage;
