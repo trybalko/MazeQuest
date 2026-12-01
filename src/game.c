@@ -76,7 +76,7 @@ void game_render(Game* game) {
     system("cls");
 
     printf("================================\n");
-    printf("          DARK LABYRINTH\n");
+    printf("          MAZE QUEST\n");
     printf("================================\n\n");
 
     printf("HP: %d/%d | Mana: %d/%d\n", game->player.hp,

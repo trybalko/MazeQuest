@@ -16,7 +16,7 @@ int main() {
         system("cls");
 
         printf("================================\n");
-        printf("          DARK LABYRINTH\n");
+        printf("           MAZE QUEST\n");
         printf("================================\n\n");
 
         printf("1. New Game\n");
